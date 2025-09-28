@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Gestionnaire d'activités avec PDF</title>
+<style>
+  body {
+    background: linear-gradient(135deg, #232526 0%, #414345 100%);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: #f3f3f3;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+  }
+
+  .container {
+    max-width: 500px;
+    margin: 50px auto;
+    background: #2c2f36;
+    border-radius: 18px;
+    box-shadow: 0 8px 32px #0008;
+    padding: 36px 28px;
+  }
+
+  h1 {
+    color: #60a5fa;
+    text-align: center;
+    margin-top: 0;
+    letter-spacing: 2px;
+  }
+
+  /* Lien retour */
+  a.back-link {
+    color: #60a5fa;
+    text-decoration: none;
+    font-weight: 600;
+    display: inline-block;
+    margin-bottom: 20px;
+    transition: color 0.3s ease;
+    outline: none;
+    box-shadow: none;
+    border: none;
+    background: none;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  a.back-link:hover,
+  a.back-link:focus {
+    color: #93c5fd;
+    text-decoration: underline;
+    outline: none;
+    box-shadow: none;
+  }
+
+  p {
+    text-align: center;
+    color: #b3b3b3;
+  }
+
+  h2 {
+    color: #93c5fd;
+    margin-top: 30px;
+    margin-bottom: 18px;
+    text-align: center;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    max-width: 350px;
+  }
+
+  li {
+    background: #23272f;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px #0004;
+    transition: transform 0.15s;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  li:hover {
+    transform: translateY(-4px) scale(1.03);
+  }
+
+  .activity-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .activity-title {
+    font-weight: bold;
+    font-size: 1.1em;
+    color: #60a5fa;
+  }
+
+  .activity-category, .activity-date {
+    font-size: 0.9em;
+    color: #b3b3b3;
+  }
+
+  .pdf-link {
+    margin-top: 6px;
+    font-size: 0.9em;
+    color: #60a5fa;
+    text-decoration: underline;
+    cursor: pointer;
+    user-select: none;
+    width: fit-content;
+  }
+
+  .pdf-link:hover {
+    color: #93c5fd;
+  }
+
+  /* Bouton supprimer */
+  button.delete-btn {
+    margin-top: 10px;
+    background: #e53e3e;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 0;
+    color: #fff;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  button.delete-btn:hover {
+    background: #b32c2c;
+    color: #fff;
+  }
+
+  /* Formulaire */
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 400px;
+    margin: 0 auto 30px;
+  }
+
+  form input[type="text"],
+  form select,
+  form input[type="date"],
+  form input[type="file"] {
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: none;
+    background: #414345;
+    color: #eee;
+    font-size: 1em;
+    outline-offset: 2px;
+    outline-color: transparent;
+    transition: outline-color 0.25s ease;
+  }
+
+  form input[type="text"]:focus,
+  form select:focus,
+  form input[type="date"]:focus,
+  form input[type="file"]:focus {
+    outline-color: #60a5fa;
+    background: #52575c;
+  }
+
+  form button {
+    padding: 14px 0;
+    background: #60a5fa;
+    color: #232526;
+    border: none;
+    border-radius: 18px;
+    font-weight: bold;
+    font-size: 1.1em;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+
+  form button:hover {
+    background: #93c5fd;
+  }
+
+  /* Contrôles filtres/recherche */
+  #controls {
+    max-width: 400px;
+    margin: 0 auto 30px;
+    display: flex;
+    gap: 14px;
+  }
+
+  #controls select,
+  #controls input[type="text"] {
+    flex: 1;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: none;
+    background: #414345;
+    color: #eee;
+    font-size: 1em;
+    outline-offset: 2px;
+    outline-color: transparent;
+    transition: outline-color 0.25s ease;
+  }
+
+  #controls select:focus,
+  #controls input[type="text"]:focus {
+    outline-color: #60a5fa;
+    background: #52575c;
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .container {
+      max-width: 95vw;
+      padding: 18px 5vw;
+    }
+    ul {
+      max-width: 100%;
+    }
+    #controls {
+      flex-direction: column;
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="container" role="main" aria-label="Gestionnaire d'activités">
+    <h1>Mes activités</h1>
+
+    <!-- Lien retour -->
+    <a href="index.html" class="back-link">← Retour en arrière</a>
+
+    <form id="activity-form" aria-label="Ajouter une activité" autocomplete="off">
+      <input
+        type="text"
+        id="activity-input"
+        placeholder="Titre de l'activité..."
+        maxlength="50"
+        required
+        aria-required="true"
+      />
+      <select id="category-input" required aria-required="true" aria-label="Sélectionner une catégorie">
+        <option value="" disabled selected>Catégorie</option>
+        <option value="Activités Sin">Activités Sin</option>
+        <option value="Activités Ingé">Activités Ingé</option>
+        <option value="Activités Projet">Activités Projet</option>
+        <option value="Debara">Debara</option>
+        <option value="Autre">Autre</option>
+      </select>
+      <input
+        type="date"
+        id="date-input"
+        required
+        aria-required="true"
+        min=""
+        aria-label="Date limite"
+      />
+      <input
+        type="file"
+        id="pdf-input"
+        accept="application/pdf"
+        aria-label="Ajouter un fichier PDF (optionnel)"
+      />
+      <button id="add-btn" type="submit" aria-label="Ajouter l'activité">Ajouter</button>
+    </form>
+
+    <section id="controls" aria-label="Filtres et recherche">
+      <select id="filter-category" aria-label="Filtrer par catégorie">
+        <option value="all" selected>Toutes les catégories</option>
+        <option value="Activités Sin">Activiés Sin</option>
+        <option value="Activités Ingé">Activités Ingé</option>
+        <option value="Activités Projet">Activités Projet</option>
+        <option value="Debara">Debara</option>
+        <option value="Autre">Autre</option>
+      </select>
+
+      <input
+        type="text"
+        id="search-input"
+        placeholder="Rechercher une activité..."
+        aria-label="Rechercher une activité"
+      />
+    </section>
+
+    <section id="activities-list" aria-live="polite" aria-relevant="additions removals">
+      <ul id="list" role="list"></ul>
+    </section>
+  </main>
+
+<script>
+  // Récupération des éléments
+  const form = document.getElementById('activity-form');
+  const activityInput = document.getElementById('activity-input');
+  const categoryInput = document.getElementById('category-input');
+  const dateInput = document.getElementById('date-input');
+  const pdfInput = document.getElementById('pdf-input');
+  const list = document.getElementById('list');
+  const filterCategory = document.getElementById('filter-category');
+  const searchInput = document.getElementById('search-input');
+
+  // Fix min date à aujourd'hui (format YYYY-MM-DD)
+  function setMinDate() {
+    const today = new Date().toISOString().split('T')[0];
+    dateInput.min = today;
+  }
+  setMinDate();
+
+  // Charger les activités du localStorage
+  let activities = JSON.parse(localStorage.getItem('activities')) || [];
+
+  function saveActivities() {
+    localStorage.setItem('activities', JSON.stringify(activities));
+  }
+
+  function sortActivities() {
+    activities.sort((a, b) => new Date(a.date) - new Date(b.date));
+  }
+
+  // Convertir fichier PDF en base64
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = error => reject(error);
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderActivities() {
+    list.innerHTML = '';
+    let filteredActivities = activities;
+
+    if (filterCategory.value !== 'all') {
+      filteredActivities = filteredActivities.filter(a => a.category === filterCategory.value);
+    }
+
+    const searchText = searchInput.value.toLowerCase();
+    if (searchText) {
+      filteredActivities = filteredActivities.filter(a => a.title.toLowerCase().includes(searchText));
+    }
+
+    sortActivities();
+
+    if (filteredActivities.length === 0) {
+      const emptyMessage = document.createElement('li');
+      emptyMessage.textContent = "Aucune activité trouvée.";
+      emptyMessage.classList.add('empty-message');
+      list.appendChild(emptyMessage);
+      return;
+    }
+
+    filteredActivities.forEach((activity, index) => {
+      const li = document.createElement('li');
+
+      const info = document.createElement('div');
+      info.className = 'activity-info';
+
+      const title = document.createElement('span');
+      title.className = 'activity-title';
+      title.textContent = activity.title;
+
+      const category = document.createElement('span');
+      category.className = 'activity-category';
+      category.textContent = activity.category;
+
+      const date = document.createElement('span');
+      date.className = 'activity-date';
+      date.textContent = new Date(activity.date).toLocaleDateString('fr-FR');
+
+      info.append(title, category, date);
+
+      // Lien PDF si présent
+      if (activity.pdf) {
+        const pdfLink = document.createElement('a');
+        pdfLink.href = activity.pdf;
+        pdfLink.target = '_blank';
+        pdfLink.rel = 'noopener noreferrer';
+        pdfLink.className = 'pdf-link';
+        pdfLink.textContent = '📄 Voir PDF';
+        info.appendChild(pdfLink);
+      }
+
+      const deleteBtn = document.createElement('button');
+      deleteBtn.className = 'delete-btn';
+      deleteBtn.textContent = 'Supprimer';
+      deleteBtn.setAttribute('aria-label', `Supprimer ${activity.title}`);
+
+      li.append(info, deleteBtn);
+
+      list.appendChild(li);
+
+      deleteBtn.onclick = () => {
+        if (confirm(`Supprimer l'activité "${activity.title}" ?`)) {
+          activities.splice(index, 1);
+          saveActivities();
+          renderActivities();
+        }
+      };
+    });
+  }
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+
+    const title = activityInput.value.trim();
+    const category = categoryInput.value;
+    const date = dateInput.value;
+
+    if (!title || !category || !date) return;
+
+    let pdfDataUrl = null;
+
+    if (pdfInput.files.length > 0) {
+      const file = pdfInput.files[0];
+      if (file.type !== 'application/pdf') {
+        alert('Merci de sélectionner un fichier PDF valide.');
+        return;
+      }
+      try {
+        pdfDataUrl = await fileToBase64(file);
+      } catch {
+        alert('Erreur lors de la lecture du fichier PDF.');
+        return;
+      }
+    }
+
+    activities.push({
+      title,
+      category,
+      date,
+      pdf: pdfDataUrl
+    });
+
+    saveActivities();
+    renderActivities();
+
+    form.reset();
+    setMinDate();
+    activityInput.focus();
+  });
+
+  filterCategory.addEventListener('change', renderActivities);
+  searchInput.addEventListener('input', renderActivities);
+
+  renderActivities();
+</script>
+</body>
+</html>
+

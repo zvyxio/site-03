@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Projet SIN — Système d’alarme</title>
+  <style>
+    body {
+      background: #1e2229;
+      color: #ddd;
+      font-family: Arial, sans-serif;
+      line-height: 1.6;
+      padding: 20px;
+    }
+
+    h1 {
+      color: #58a6ff;
+    }
+
+    h2 {
+      color: #a1c9ff;
+      margin-top: 30px;
+    }
+
+    p {
+      max-width: 600px;
+    }
+
+    img {
+      margin-top: 20px;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid #444;
+    }
+
+    .back-link {
+      color: #58a6ff;
+      text-decoration: none;
+      font-weight: 600;
+      display: block;          /* Chaque lien sur sa ligne */
+      margin-bottom: 12px;     /* Espace entre les liens */
+      transition: color 0.3s ease;
+      cursor: pointer;
+      max-width: 600px;
+    }
+
+    .back-link:hover {
+      color: #a1c9ff;
+      text-decoration: underline;
+    }
+
+    pre {
+      background: #2c313a;
+      padding: 15px;
+      border-radius: 8px;
+      overflow-x: auto;
+      max-width: 600px;
+      margin-top: 20px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.9em;
+      color: #9cdcfe;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <a href="../lisibilite.html" class="back-link">← Retour en arrière</a>
+
+  <h1>Projet SIN — Lanceur de balles : </h1>
+
+  <h2>Objectif</h2>
+  <p>
+    Ce projet a pour but de concevoir un système de lance balles autonomes capable de détecter un panier de basket mobile. 
+    Il utilise un capteur de distance pour mesurer la distance du panier en temps réel. 
+    Lorsque le capteur de distance détecte le panier, la balle de ping-pong est lancée.
+  </p>
+
+  <h2>Architecture</h2>
+  <p>
+    Le système repose sur 2 servomoteurs contrôlés par Arduino, un capteur de distance, un bouton et un piston. 
+    Le code Arduino lit la valeur du bouton et déclenche le servomoteur.
+  </p>
+  
+  <h2>Documentation</h2>
+  <p>
+    Tu peux consulter la documentation complète du projet en cliquant ci-dessous :
+  </p>
+
+  <a href="../docs/Projet lance balle.pdf" target="_blank" class="back-link">📄 Brouillon</a>
+  <a href="../docs/Projet presentation.pdf" target="_blank" class="back-link">📄 Présentation du projet</a>
+
+</body>
+</html>

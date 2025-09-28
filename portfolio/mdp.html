@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Connexion - Portfolio SIN</title>
+  <style>
+    /* Reset simple */
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: linear-gradient(135deg, #1e2229, #2e3440);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #eee;
+      height: 100vh;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .login-container {
+      background: #252a34;
+      padding: 40px 30px;
+      border-radius: 12px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+      width: 320px;
+      text-align: center;
+    }
+    .login-container h1 {
+      margin-bottom: 24px;
+      color: #60a5fa;
+    }
+    label {
+      display: block;
+      text-align: left;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #a1c9ff;
+    }
+    input[type="password"] {
+      width: 100%;
+      padding: 12px 15px;
+      border-radius: 8px;
+      border: none;
+      font-size: 1em;
+      margin-bottom: 20px;
+      outline: none;
+      transition: box-shadow 0.3s ease;
+    }
+    input[type="password"]:focus {
+      box-shadow: 0 0 8px #60a5fa;
+      background: #1f2330;
+      color: #fff;
+    }
+    button {
+      background: #60a5fa;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 0;
+      width: 100%;
+      font-size: 1.1em;
+      font-weight: 700;
+      color: white;
+      cursor: pointer;
+      transition: background 0.3s ease;
+      box-shadow: 0 2px 8px #0003;
+    }
+    button:hover {
+      background: #2563eb;
+    }
+    .error-message {
+      color: #ff6b6b;
+      font-weight: 600;
+      margin-top: 10px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-container">
+    <h1>Connexion</h1>
+    <form id="loginForm">
+      <label for="password">Mot de passe</label>
+      <input type="password" id="password" placeholder="Entrez le mot de passe" required />
+      <button type="submit">Se connecter</button>
+      <div class="error-message" id="errorMsg">Mot de passe incorrect. Réessayez.</div>
+    </form>
+  </div>
+
+  <script>
+    const form = document.getElementById('loginForm');
+    const errorMsg = document.getElementById('errorMsg');
+    const correctPassword = "sin"; // Change ce mot de passe !
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inputPwd = document.getElementById('password').value;
+      if(inputPwd === correctPassword){
+        // Mot de passe correct : redirection
+        window.location.href = "index.html"; // ou la page principale
+      } else {
+        // Affiche le message d’erreur
+        errorMsg.style.display = 'block';
+        // Vide le champ
+        form.password.value = '';
+        // Focus sur le champ
+        form.password.focus();
+      }
+    });
+  </script>
+
+</body>
+</html>
